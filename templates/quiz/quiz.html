@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ category.name }} Quiz | Quiz Arena</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/quiz.css' %}">
+</head>
+<body class="quiz-body">
+    <div class="quiz-container">
+        <div class="quiz-card">
+            <div class="quiz-header">
+                <div class="category-badge">{{ category.name }}</div>
+                <h1 class="quiz-title">{{ category.name }} Quiz</h1>
+                
+                <div class="quiz-progress">
+                    <div class="progress-info">
+                        <span class="progress-text">Question {{ question_number }} of {{ total_questions }}</span>
+                        <span class="score-text">Score: {{ score }}</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {% widthratio question_number total_questions 100 %}%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="quiz-divider"></div>
+            
+            <div class="quiz-content">
+                {% if error %}
+                <div class="error-message">{{ error }}</div>
+                {% endif %}
+                
+                <div class="question-section">
+                    <h3 class="question-text">{{ question.text }}</h3>
+                </div>
+                
+                <form method="POST" action="" class="quiz-form" id="quizForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="question_id" value="{{ question.id }}">
+                    
+                    <div class="options-list" id="optionsList">
+                        {% for option in options %}
+                        <div class="option-item" data-choice-id="{{ option.id }}">
+                            <input type="radio" name="answer" value="{{ option.id }}" id="option{{ option.id }}" class="option-radio">
+                            <label for="option{{ option.id }}" class="option-label">
+                                <span class="custom-radio"></span>
+                                <span class="option-text">{{ option.choice_text }}</span>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="submit-section">
+                        <button type="submit" id="submit-btn" class="btn-submit" disabled>
+                            <span class="btn-icon">✓</span>
+                            <span class="btn-text">Submit Answer</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{% static 'js/quiz.js' %}"></script>
+</body>
+</html>

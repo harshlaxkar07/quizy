@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/result.css' %}">
+    <title>Quiz Result | Quiz Arena</title>
+</head>
+<body class="result-body">
+    <div class="result-container">
+        <div class="result-card">
+            <div class="result-header">
+                <div class="result-badge">✦ QUIZ RESULT</div>
+                <h1 class="result-title">{{ message }}</h1>
+            </div>
+            
+            <div class="result-divider"></div>
+            
+            <div class="result-content">
+                <div class="result-message {{ message_type }}">
+                    <span class="result-icon">
+                        {% if "Correct" in message %}
+                            ✓
+                        {% else %}
+                            📚
+                        {% endif %}
+                    </span>
+                    <p class="result-text">{{ message }}</p>
+                </div>
+                
+                {% if explanation %}
+                <div class="explanation-section">
+                    <div class="explanation-header">
+                        <span class="explanation-icon">💡</span>
+                        <h3>Learning Moment!</h3>
+                    </div>
+                    <div class="answer-comparison">
+                        <div class="user-answer">
+                            <span class="answer-label">Your answer:</span>
+                            <span class="answer-text wrong">{{ user_answer }}</span>
+                        </div>
+                        <div class="correct-answer">
+                            <span class="answer-label">Correct answer:</span>
+                            <span class="answer-text correct">{{ correct_answer }}</span>
+                        </div>
+                    </div>
+                    <div class="ai-explanation">
+                        <p>{{ explanation }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="quiz-stats">
+                    <div class="stat">
+                        <span class="stat-label">Current Score:</span>
+                        <span class="stat-value">{{ current_score }}</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Questions Remaining:</span>
+                        <span class="stat-value">{{ questions_remaining }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-actions">
+                <a href="{% url 'quiz_view' category.id %}" class="result-btn result-btn-next">
+                    <span class="btn-icon">→</span>
+                    <span class="btn-text">Next Question</span>
+                </a>
+                <a href="{% url 'home' %}" class="result-btn result-btn-home">
+                    <span class="btn-icon">🏠</span>
+                    <span class="btn-text">Back to Categories</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

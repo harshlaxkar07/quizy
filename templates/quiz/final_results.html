@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/final.css' %}">
+    <title>Quiz Complete! | Quiz Arena</title>
+</head>
+<body class="final-body">
+    <div class="final-container">
+        <div class="final-card">
+            <div class="final-header">
+                <div class="final-badge">✦ COMPLETED</div>
+                <h1 class="final-title">Quiz Complete!</h1>
+            </div>
+            
+            <div class="final-divider"></div>
+            
+            <div class="final-content">
+                <div class="score-container">
+                    <p class="score-label">Your total score is:</p>
+                    <div class="score-value">
+                        <strong class="score-number">{{ score }}</strong>
+                        <span class="score-total"> / {{ max_questions }}</span>
+                    </div>
+                    <div class="score-percentage">
+                        <span>{{ percentage }}%</span>
+                    </div>
+                </div>
+                
+                {% if incorrect_answers %}
+                <div class="incorrect-review">
+                    <h3 class="review-title">
+                        <span>📚</span> Questions to Review ({{ incorrect_answers|length }})
+                    </h3>
+                    <div class="review-list">
+                        {% for item in incorrect_answers %}
+                        <div class="review-item">
+                            <div class="review-question">
+                                <span class="question-number">Q{{ forloop.counter }}:</span>
+                                <span class="question-text">{{ item.question }}</span>
+                            </div>
+                            <div class="review-details">
+                                <div class="review-answer wrong">
+                                    <span class="review-label">Your answer:</span>
+                                    <span>{{ item.user_answer }}</span>
+                                </div>
+                                <div class="review-answer correct">
+                                    <span class="review-label">Correct answer:</span>
+                                    <span>{{ item.correct_answer }}</span>
+                                </div>
+                                <div class="review-explanation">
+                                    <span class="review-label">💡 Explanation:</span>
+                                    <p>{{ item.explanation }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="final-actions">
+                <a href="{% url 'home' %}" class="final-btn">
+                    <span class="btn-icon">⟳</span>
+                    <span class="btn-text">Try Another Category</span>
+                </a>
+                <a href="{% url 'home' %}" class="final-btn secondary">
+                    <span class="btn-icon">🏠</span>
+                    <span class="btn-text">Back to Home</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

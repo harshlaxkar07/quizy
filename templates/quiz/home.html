@@ -1,0 +1,204 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>Quiz Home</title>
+</head>
+<body class="home-body">
+    <div id="loader" class="loading-overlay" hidden>
+        <div class="spinner"></div>
+        <p class="mt-2">AI is crafting your quiz...</p>
+    </div>
+
+    <div class="home-container">
+        <div class="home-card">
+            <div class="home-header">
+                <div class="home-badge">✦ QUIZ ARENA</div>
+                <h1 class="home-title">Select a Quiz Category</h1>
+                <p class="home-subtitle">Choose your challenge below</p>
+                
+                <!-- User Info -->
+                <div class="user-info">
+                    {% if user.is_authenticated %}
+                        <span class="welcome-text">Welcome, {{ user.username }}!</span>
+                        <a href="{% url 'signout' %}" class="logout-link">Sign Out</a>
+                    {% else %}
+                        <div class="auth-links">
+                            <a href="{% url 'signin' %}" class="auth-link">Sign In</a>
+                            <span class="auth-separator">|</span>
+                            <a href="{% url 'signup' %}" class="auth-link">Sign Up</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="home-divider"></div>
+            
+            <div class="home-content">
+                {% if user.is_authenticated %}
+                <form method="POST" action="{% url 'set_quiz_config' %}">
+                    {% csrf_token %}
+                    
+                    <!-- Question Configuration Section -->
+                    <div class="questions-config">
+                        <div class="config-label">
+                            <span>📊 Number of Questions</span>
+                        </div>
+                        <div class="config-controls">
+                            <button type="button" class="config-btn minus" onclick="decrementValue()">−</button>
+                            <input type="number" 
+                                id="max_questions" 
+                                name="max_questions" 
+                                class="config-input" 
+                                min="1" 
+                                max="10" 
+                                value="5" 
+                                step="1" 
+                                required>
+                            <button type="button" class="config-btn plus" onclick="incrementValue()">+</button>
+                        </div>
+                        <div class="config-slider">
+                            <input type="range" 
+                                id="questions-range" 
+                                min="1" 
+                                max="10" 
+                                value="5" 
+                                step="1"
+                                oninput="syncSlider(this.value)">
+                        </div>
+                        <div class="config-hint">Choose between 1-10 questions for your quiz</div>
+                    </div>
+                    
+                    <!-- Category List -->
+                    <ul class="category-list">
+                        {% for category in categories %}
+                        <li class="category-item">
+                            <button type="submit" name="category_id" value="{{ category.id }}" class="category-btn">
+                                <span class="category-icon">▶</span>
+                                <span class="category-name">{{ category.name }}</span>
+                                <span class="category-arrow">→</span>
+                            </button>
+                        </li>
+                        {% empty %}
+                        <li class="empty-message">No categories available yet.</li>
+                        {% endfor %}
+                    </ul>
+                </form>
+                {% else %}
+                    <div class="login-prompt">
+                        <p>Please sign in or create an account to start the quiz!</p>
+                        <div class="prompt-buttons">
+                            <a href="{% url 'signin' %}" class="btn-submit">Sign In</a>
+                            <a href="{% url 'signup' %}" class="btn-secondary">Create Account</a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .user-info {
+            margin-top: 1rem;
+            padding: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+        
+        .welcome-text {
+            color: #B7AAFF;
+            font-size: 0.9rem;
+        }
+        
+        .logout-link, .auth-link {
+            color: #6C5CE7;
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+        }
+        
+        .logout-link:hover, .auth-link:hover {
+            background: rgba(108, 92, 231, 0.2);
+            text-decoration: underline;
+        }
+        
+        .auth-separator {
+            color: #5A6A85;
+            margin: 0 0.25rem;
+        }
+        
+        .login-prompt {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .login-prompt p {
+            margin-bottom: 1.5rem;
+            color: #8A99B4;
+        }
+        
+        .prompt-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 0.75rem 1.5rem;
+            border-radius: 2rem;
+            color: #E2E8F0;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(108, 92, 231, 0.2);
+            border-color: #6C5CE7;
+        }
+    </style>
+
+    <script>
+        const numberInput = document.getElementById('max_questions');
+        const rangeSlider = document.getElementById('questions-range');
+        
+        function syncSlider(value) {
+            numberInput.value = value;
+            rangeSlider.value = value;
+        }
+        
+        function incrementValue() {
+            let val = parseInt(numberInput.value);
+            if (val < 10) {
+                let newVal = val + 1;
+                numberInput.value = newVal;
+                rangeSlider.value = newVal;
+            }
+        }
+        
+        function decrementValue() {
+            let val = parseInt(numberInput.value);
+            if (val > 1) {
+                let newVal = val - 1;
+                numberInput.value = newVal;
+                rangeSlider.value = newVal;
+            }
+        }
+        
+        numberInput.addEventListener('input', function() {
+            let val = parseInt(this.value);
+            if (isNaN(val)) val = 5;
+            if (val < 1) val = 1;
+            if (val > 10) val = 10;
+            this.value = val;
+            rangeSlider.value = val;
+        });
+    </script>
+</body>
+</html>
